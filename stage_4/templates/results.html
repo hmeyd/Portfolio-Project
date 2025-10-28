@@ -1,71 +1,107 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Résultat de recherche</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Résultat de recherche</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;900&display=swap" rel="stylesheet" />
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {font-family: 'Poppins', sans-serif; background-color: #f8fbfd; color: #1f3e46; min-height: 100vh; display: flex; flex-direction: column;}
+    header {background-color: #2a6f97; color: white; padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1);}
+    header h1 {font-size: 1.8rem;}
+    header a {color: white; text-decoration: none; font-weight: bold;}
+    .button-row {display: flex; flex-wrap: wrap; gap: 12px; margin: 20px auto; justify-content: center; max-width: 900px; padding: 0 5%;}
+    .button-row button {display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; color: #333; cursor: pointer; transition: 0.3s;}
+    .button-row button:hover {background: #f5f5f5;}
+    main {flex: 1; padding: 20px 5%; display: flex; flex-direction: column; gap: 24px; max-width: 900px; margin: 0 auto;}
+    .result-card {background: white; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.06); padding: 24px;}
+    h2 {color: #2a6f97; margin-bottom: 12px; font-size: 1.2rem;}
+    p {margin-bottom: 10px; font-size: 1rem;}
+    .error {color: red; font-weight: bold;}
+    iframe {margin-top: 10px; border-radius: 8px; border: 0;}
+    footer {background: #2a6f97; color: white; text-align: center; padding: 16px; font-size: 0.9rem;}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Résultat de recherche</h1>
-
-        {% if error %}
-            <p style="color:red;">{{ error }}</p>
-
-        {% elif data %}
-            <p><strong>SIRET :</strong> {{ data.siret }}</p>
-            <p><strong>Nom :</strong> {{ data.uniteLegale.denominationUniteLegale or 'N/A' }}</p>
-            <p><strong>Adresse :</strong>
-                {% if data.adresseEtablissement %}
-                    {{ data.adresseEtablissement.numeroVoieEtablissement | default('') }}
-                    {{ data.adresseEtablissement.typeVoieEtablissement | default('') }}
-                    {{ data.adresseEtablissement.libelleVoieEtablissement | default('') }},
-                    {{ data.adresseEtablissement.codePostalEtablissement | default('') }}
-                    {{ data.adresseEtablissement.libelleCommuneEtablissement | default('') }}
-                {% else %}
-                    N/A
-                {% endif %}
-            </p>
-            <p><strong>Date de création :</strong> {{ data.dateCreationEtablissement or 'N/A' }}</p>
-            <p><strong>Activité principale :</strong> {{ data.uniteLegale.activitePrincipaleUniteLegale or 'N/A' }}</p>
-            <p><strong>Effectif :</strong> {{ data.uniteLegale.trancheEffectifsUniteLegale or 'N/A' }}</p>
-            <p><strong>Statut administratif :</strong> {{ data.uniteLegale.etatAdministratifUniteLegale or 'N/A' }}</p>
-
-            <!-- Affichage des dirigeants -->
-            <h2>Dirigeants</h2>
-            {% if dirigeants %}
-                <ul>
-                    {% for d in dirigeants %}
-                        <li>
-                            <strong>Nom :</strong> {{ d.nom or 'N/A' }},
-                            <strong>Prénom :</strong> {{ d.prenom or 'N/A' }}<br>
-                            <strong>Fonction :</strong> {{ d.fonction or 'N/A' }}<br>
-                            <strong>Date de nomination :</strong> {{ d.date_nomination or 'N/A' }}<br>
-                            <strong>Statut administratif :</strong> {{ d.statut_administratif or 'N/A' }}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>Aucun dirigeant trouvé.</p>
-            {% endif %}
-
-        {% else %}
-            <p>Aucune donnée à afficher.</p>
-        {% endif %}
-        <!-- Cadre BODACC juste après dirigeants, sans CSS -->
-    <h2>Consulter les annonces BODACC</h2>
-   <form method="GET" action="{{ url_for('bodacc') }}">
-    <input type="hidden" name="siret" value="{{ data.siret[:9] if data and data.siret }}">
-    <button type="submit">Voir les annonces BODACC</button>
-</form>
-<h2>Consulter les entreprises en Développement</h2>
-    <form method="GET" action="{{ url_for('prospection') }}">
-        <input type="hidden" name="siret" value="{{ data.siret[:9] if data and data.siret }}">
-        <button type="submit">Voir les entreprises en Développement</button>
-    </form>
-
+  <header>
+    <h1>Résultat de recherche</h1>
+    <a href="{{ url_for('logout') }}">Se déconnecter</a>
+    <div style="margin-top: 30px;">
+      <a href="{{ url_for('dashboard') }}" style="padding: 10px 20px; background: #fff; color: #2a6f97; border-radius: 6px; text-decoration: none; font-weight:bold;">Aller au Dashboard</a>
     </div>
-    
+  </header>
+
+  <div class="button-row">
+    <button onclick="window.history.back()">⬅ Retour</button>
+    <button onclick="window.location.href='{{ url_for('dashboard') }}'">📊 Dashboard</button>
+    <button onclick="window.location.href='{{ url_for('search_company') }}'">🔍 Nouvelle recherche</button>
+  </div>
+
+  <main>
+    {% if error %}
+      <p class="error">{{ error }}</p>
+
+    {% elif data %}
+      <div class="result-card">
+        <p><strong>SIRET :</strong> {{ data.siret }}</p>
+        <p><strong>Nom de l’entreprise :</strong> {{ data.uniteLegale.denominationUniteLegale or 'N/A' }}</p>
+        <p><strong>Adresse :</strong>
+          {% if data.adresseEtablissement %}
+            {% set adresse =
+              (data.adresseEtablissement.numeroVoieEtablissement | default('')) ~ ' ' ~
+              (data.adresseEtablissement.typeVoieEtablissement | default('')) ~ ' ' ~
+              (data.adresseEtablissement.libelleVoieEtablissement | default('')) ~ ', ' ~
+              (data.adresseEtablissement.codePostalEtablissement | default('')) ~ ' ' ~
+              (data.adresseEtablissement.libelleCommuneEtablissement | default(''))
+            %}
+            {{ adresse }}
+            <br><br>
+            <iframe width="100%" height="300" frameborder="0" style="border:0;" src="https://www.google.com/maps?q={{ adresse | urlencode }}&output=embed" allowfullscreen></iframe>
+          {% else %} N/A {% endif %}
+        </p>
+        <p><strong>Date de création :</strong> {{ data.dateCreationEtablissement or 'N/A' }}</p>
+        <p><strong>Activité principale :</strong> {{ data.uniteLegale.activitePrincipaleUniteLegale or data.activitePrincipaleEtablissement or 'N/A' }}</p>
+        <p><strong>Effectif :</strong> {{ data.uniteLegale.trancheEffectifsUniteLegale or data.trancheEffectifsEtablissement or 'N/A' }}</p>
+        <p><strong>Statut administratif :</strong> {% if data.uniteLegale.etatAdministratifUniteLegale == 'A' %}Active{% else %}Fermée{% endif %}</p>
+      </div>
+
+      <!-- 🔹 SECTION BODACC 🔹 -->
+      <div class="result-card">
+        <h2>Annonces légales (BODACC)</h2>
+
+        {% if bodacc_error %}
+          <p class="error">{{ bodacc_error }}</p>
+        {% elif annonces and annonces|length > 0 %}
+          <ul>
+            {% for a in annonces %}
+              <li style="margin-bottom:14px;">
+                <strong>{{ a.date or 'Date inconnue' }}</strong> — {{ a.type or 'BODACC' }}
+                {% if a.numero_annonce %} — n° {{ a.numero_annonce }}{% endif %}<br>
+                {% if a.observations %}<em>{{ a.observations }}</em><br>{% endif %}
+                {% if a.tribunal or a.ville %}
+                  <small>
+                    {% if a.tribunal %}Tribunal : {{ a.tribunal }}{% endif %}
+                    {% if a.tribunal and a.ville %} — {% endif %}
+                    {% if a.ville %}Ville : {{ a.ville }}{% endif %}
+                  </small><br>
+                {% endif %}
+                {% if a.lien_pdf %}
+                  <a href="{{ a.lien_pdf }}" target="_blank" rel="noopener">📄 Télécharger le PDF</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Aucune annonce trouvée pour cet établissement.</p>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <p>Aucune donnée à afficher.</p>
+    {% endif %}
+  </main>
+
+  <footer>&copy; 2025 Registre Entreprise. Tous droits réservés.</footer>
 </body>
 </html>
