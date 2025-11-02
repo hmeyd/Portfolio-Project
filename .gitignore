@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.log
+
+# Environnements
+venv/
+.venv/
+.env
+.python-version
+
+# Bases locales
+*.db
+*.sqlite3
+instance/
+
+# OS
+.DS_Store
+Thumbs.db
